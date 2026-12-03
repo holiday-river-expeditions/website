@@ -1,5 +1,6 @@
 import { visionTool } from '@sanity/vision';
 import { defineConfig } from 'sanity';
+import { muxInput } from 'sanity-plugin-mux-input';
 import type { StructureBuilder } from 'sanity/structure';
 import { structureTool } from 'sanity/structure';
 import { apiVersion, dataset, projectId } from '@/sanity/env';
@@ -130,5 +131,21 @@ export default defineConfig({
     plugins: [
         structureTool({ structure }),
         visionTool({ defaultApiVersion: apiVersion }),
+        // Video uploads go to Mux, which encodes them and streams each
+        // visitor a size that fits their screen and connection. Editors
+        // upload the editor's master as is. Basic quality has free encoding
+        // and tops out at 1080p, which is plenty for a muted background
+        // loop. The per-upload options are hidden so a Holiday editor can't
+        // pick a paid tier or signed playback by accident, and only admins
+        // can enter the Mux API token.
+        muxInput({
+            video_quality: 'basic',
+            max_resolution_tier: '1080p',
+            acceptedMimeTypes: ['video/*'],
+            disableUploadConfig: true,
+            disableTextTrackConfig: true,
+            defaultDrm: false,
+            allowedRolesForConfiguration: ['administrator'],
+        }),
     ],
 });

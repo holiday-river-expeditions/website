@@ -54,6 +54,14 @@ export const homepage = defineType({
                 'Full-width banner photo behind the hero headline. The 60-year seal is a fixed brand graphic and is not set here.',
             validation: (rule) => rule.required(),
         }),
+        defineField({
+            name: 'heroVideo',
+            title: 'Hero Background Video',
+            type: 'mux.video',
+            group: 'hero',
+            description:
+                'Muted loop that plays over the photo above. Upload the full-quality file you get from the video editor. It is compressed for the web automatically, which can take a few minutes. The photo shows first, and stays for visitors who prefer less motion. Leave this empty to use the built-in loop.',
+        }),
 
         // --- Featured Trips grid ---
         defineField({
