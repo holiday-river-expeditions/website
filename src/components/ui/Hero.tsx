@@ -31,6 +31,9 @@ interface HeroProps {
     phonePlaceholder?: string;
     /** Alt text for the banner photo; empty string = decorative. */
     imageAlt?: string;
+    /** Mux playback ID of the Studio hero video. Without one the built-in
+        loop plays. */
+    videoPlaybackId?: string;
     /** The authored button under the headline (Homepage → Hero in the
         Studio). Editors point it wherever the season needs — /trip-finder
         for the wizard, /trips for the grid. */
@@ -46,6 +49,7 @@ export function Hero({
     phoneImage,
     phonePlaceholder,
     imageAlt = '',
+    videoPlaybackId,
     cta,
     contact,
 }: HeroProps) {
@@ -77,7 +81,7 @@ export function Hero({
                     )}
                     {/* The video fades in over the photo once it plays.
                         The photo is the fallback and the first paint. */}
-                    <HeroVideo />
+                    <HeroVideo playbackId={videoPlaybackId} />
                     {/* Subtle overlay for headline legibility */}
                     <div className='absolute inset-0 bg-onyx/20' />
                 </div>
