@@ -60,7 +60,7 @@ export const homepage = defineType({
             type: 'mux.video',
             group: 'hero',
             description:
-                'Muted loop that plays over the photo above. Upload the full-quality file you get from the video editor. It is compressed for the web automatically, which can take a few minutes. The photo shows first, and stays for visitors who prefer less motion. Leave this empty to use the built-in loop.',
+                'Muted loop that plays over the photo above. Upload the full-quality file you get from the video editor. It is compressed for the web automatically, which can take a few minutes. Keep this page open until the video preview shows. If you close it early, the site waits to switch until someone opens it again. The photo shows first, and stays for visitors who prefer less motion. Leave this empty to use the built-in loop.',
         }),
 
         // --- Featured Trips grid ---
