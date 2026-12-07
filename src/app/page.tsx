@@ -137,6 +137,7 @@ export default async function Home() {
                     HERO_PHONE_HEIGHT,
                 )}
                 imageAlt={homepage.heroImageAlt ?? ''}
+                videoPlaybackId={homepage.heroVideoPlaybackId ?? undefined}
                 cta={{
                     text: homepage.heroCtaText ?? 'Find Your Trip',
                     href: homepage.heroCtaLink ?? '/trips',

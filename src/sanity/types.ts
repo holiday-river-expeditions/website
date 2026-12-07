@@ -15,6 +15,34 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type Summarize = {
+    jobId?: string;
+    completedAt?: number;
+    title?: string;
+    description?: string;
+    tags?: Array<string>;
+};
+
+export type AnalyzeStructure = {
+    jobId?: string;
+    completedAt?: number;
+    title?: string;
+    summary?: string;
+    tags?: Array<string>;
+};
+
+export type Moderate = {
+    jobId?: string;
+    completedAt?: number;
+    exceedsThreshold?: boolean;
+    maxScores?: MaxScores;
+};
+
+export type MaxScores = {
+    sexual?: number;
+    violence?: number;
+};
+
 export type TripFinderCondition = {
     _type: 'tripFinderCondition';
     question?: 'who' | 'age' | 'activity' | 'month' | 'days' | 'thrill';
@@ -226,6 +254,7 @@ export type Homepage = {
         alt?: string;
         _type: 'image';
     };
+    heroVideo?: MuxVideo;
     featuredTrips?: Array<
         {
             _key: string;
@@ -267,6 +296,18 @@ export type Homepage = {
         _type: 'learnCard';
         _key: string;
     }>;
+};
+
+export type MuxVideoAssetReference = {
+    _ref: string;
+    _type: 'reference';
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: 'mux.videoAsset';
+};
+
+export type MuxVideo = {
+    _type: 'mux.video';
+    asset?: MuxVideoAssetReference;
 };
 
 export type NewsletterSubscriber = {
@@ -823,6 +864,160 @@ export type Geopoint = {
     alt?: number;
 };
 
+export type MuxVideoAsset = {
+    _id: string;
+    _type: 'mux.videoAsset';
+    _createdAt: string;
+    _updatedAt: string;
+    _rev: string;
+    status?: string;
+    assetId?: string;
+    playbackId?: string;
+    filename?: string;
+    thumbTime?: number;
+    data?: MuxAssetData;
+    robotsJobs?: Array<
+        {
+            _key: string;
+        } & MuxRobotsJob
+    >;
+    robotsOutputs?: MuxRobotsOutputs;
+    robotsDirectiveRuns?: Array<
+        {
+            _key: string;
+        } & MuxRobotsDirectiveRun
+    >;
+    robotsPendingCreates?: Array<
+        {
+            _key: string;
+        } & MuxRobotsPendingCreate
+    >;
+};
+
+export type MuxRobotsOutputs = {
+    _type: 'mux.robotsOutputs';
+    summarize?: Summarize;
+    analyzeStructure?: AnalyzeStructure;
+    moderate?: Moderate;
+};
+
+export type MuxAssetData = {
+    _type: 'mux.assetData';
+    resolution_tier?: string;
+    upload_id?: string;
+    created_at?: string;
+    id?: string;
+    status?: string;
+    max_stored_resolution?: string;
+    passthrough?: string;
+    encoding_tier?: string;
+    video_quality?: string;
+    master_access?: string;
+    aspect_ratio?: string;
+    duration?: number;
+    max_stored_frame_rate?: number;
+    mp4_support?: string;
+    max_resolution_tier?: string;
+    thumbnail_time?: number;
+    tracks?: Array<
+        {
+            _key: string;
+        } & MuxTrack
+    >;
+    playback_ids?: Array<
+        {
+            _key: string;
+        } & MuxPlaybackId
+    >;
+    static_renditions?: MuxStaticRenditions;
+    master?: MuxMasterFile;
+};
+
+export type MuxRobotsPendingCreate = {
+    _type: 'mux.robotsPendingCreate';
+    requestId?: string;
+    kind?: string;
+    workflow?: string;
+    directiveId?: string;
+    requestedAt?: number;
+    apiVersion?: string;
+};
+
+export type MuxRobotsDirectiveRun = {
+    _type: 'mux.robotsDirectiveRun';
+    runId?: string;
+    directiveId?: string;
+    status?: string;
+    startedAt?: number;
+    completedAt?: number;
+    jobIds?: Array<string>;
+};
+
+export type MuxRobotsJob = {
+    _type: 'mux.robotsJob';
+    id?: string;
+    workflow?: string;
+    status?: string;
+    created_at?: number;
+    updated_at?: number;
+    units_consumed?: number;
+    error?: string;
+    thumbnailApplied?: boolean;
+};
+
+export type MuxMasterFile = {
+    _type: 'mux.masterFile';
+    status?: string;
+    url?: string;
+};
+
+export type MuxStaticRenditions = {
+    _type: 'mux.staticRenditions';
+    status?: string;
+    files?: Array<
+        {
+            _key: string;
+        } & MuxStaticRenditionFile
+    >;
+};
+
+export type MuxStaticRenditionFile = {
+    _type: 'mux.staticRenditionFile';
+    name?: string;
+    ext?: string;
+    height?: number;
+    width?: number;
+    bitrate?: number;
+    filesize?: string;
+    type?: string;
+    status?: string;
+    resolution_tier?: string;
+    resolution?: string;
+    id?: string;
+    passthrough?: string;
+};
+
+export type MuxPlaybackId = {
+    _type: 'mux.playbackId';
+    id?: string;
+    policy?: string;
+};
+
+export type MuxTrack = {
+    _type: 'mux.track';
+    id?: string;
+    type?: string;
+    max_width?: number;
+    max_frame_rate?: number;
+    duration?: number;
+    max_height?: number;
+    language_code?: string;
+    name?: string;
+    status?: string;
+    text_source?: string;
+    text_type?: string;
+};
+
 export type SanityImagePaletteSwatch = {
     _type: 'sanity.imagePaletteSwatch';
     background?: string;
@@ -914,6 +1109,10 @@ export type SanityImageAsset = {
 };
 
 export type AllSanitySchemaTypes =
+    | Summarize
+    | AnalyzeStructure
+    | Moderate
+    | MaxScores
     | TripFinderCondition
     | TripTypeReference
     | TripFinderOption
@@ -929,6 +1128,8 @@ export type AllSanitySchemaTypes =
     | SiteSettings
     | RiverReference
     | Homepage
+    | MuxVideoAssetReference
+    | MuxVideo
     | NewsletterSubscriber
     | ContactSubmission
     | Post
@@ -944,6 +1145,17 @@ export type AllSanitySchemaTypes =
     | TripType
     | River
     | Geopoint
+    | MuxVideoAsset
+    | MuxRobotsOutputs
+    | MuxAssetData
+    | MuxRobotsPendingCreate
+    | MuxRobotsDirectiveRun
+    | MuxRobotsJob
+    | MuxMasterFile
+    | MuxStaticRenditions
+    | MuxStaticRenditionFile
+    | MuxPlaybackId
+    | MuxTrack
     | SanityImagePaletteSwatch
     | SanityImagePalette
     | SanityImageDimensions
@@ -1847,7 +2059,7 @@ export type PageBySlugQueryResult = {
 
 // Source: src/lib/sanity/queries.ts
 // Variable: homepageQuery
-// Query: *[_type == "homepage"][0] {    heroHeading,    heroImage,    "heroImageAlt": heroImage.alt,    heroCtaText,    heroCtaLink,    "featuredTrips": featuredTrips[]->{   _id,  name,  slug,  tagline,  subtitle,  ribbon,  startingPrice,  arcticTripId,  durationLabel,  "river": river->{ "name": coalesce(riverName, name), slug },  "tripType": tripType->{ name, cardLabel, tagColor, slug },  "image": photos[0] },    storyBody,    storyImageLeft,    storyImagePortrait,    storyCtaText,    storyCtaLink,    "rivers": rivers[]->{      _id,      name,      slug,      image,      description    },    learnContent[]{      _key,      title,      "image": coalesce(        image,        *[_type == "post" && "/blog/" + slug.current == ^.link][0].mainImage      ),      link,      isVideo    }  }
+// Query: *[_type == "homepage"][0] {    heroHeading,    heroImage,    "heroImageAlt": heroImage.alt,    "heroVideoPlaybackId": select(      heroVideo.asset->status == "ready" => heroVideo.asset->playbackId    ),    heroCtaText,    heroCtaLink,    "featuredTrips": featuredTrips[]->{   _id,  name,  slug,  tagline,  subtitle,  ribbon,  startingPrice,  arcticTripId,  durationLabel,  "river": river->{ "name": coalesce(riverName, name), slug },  "tripType": tripType->{ name, cardLabel, tagColor, slug },  "image": photos[0] },    storyBody,    storyImageLeft,    storyImagePortrait,    storyCtaText,    storyCtaLink,    "rivers": rivers[]->{      _id,      name,      slug,      image,      description    },    learnContent[]{      _key,      title,      "image": coalesce(        image,        *[_type == "post" && "/blog/" + slug.current == ^.link][0].mainImage      ),      link,      isVideo    }  }
 export type HomepageQueryResult = {
     heroHeading: string | null;
     heroImage: {
@@ -1859,6 +2071,7 @@ export type HomepageQueryResult = {
         _type: 'image';
     } | null;
     heroImageAlt: string | null;
+    heroVideoPlaybackId: string | null;
     heroCtaText: string | null;
     heroCtaLink: string | null;
     featuredTrips: Array<{
@@ -1967,8 +2180,7 @@ export type SitemapQueryResult = {
 };
 
 // Query TypeMap
-import '@sanity/client';
-declare module '@sanity/client' {
+declare global {
     interface SanityQueries {
         '\n  *[_type == "trip"] | order(name asc) {\n    \n  _id,\n  name,\n  slug,\n  tagline,\n  subtitle,\n  ribbon,\n  startingPrice,\n  arcticTripId,\n  durationLabel,\n  "river": river->{ "name": coalesce(riverName, name), slug },\n  "tripType": tripType->{ name, cardLabel, tagColor, slug },\n  "image": photos[0]\n,\n    "specialtyDepartures": specialtyDepartures[]{\n      _key,\n      startDate,\n      label,\n      note,\n      slug,\n      phoneOnly,\n      "specialtyType": specialtyType->{ _id, name, slug }\n    }\n  }\n': AllTripsQueryResult;
         '\n  *[_type == "trip"] | order(name asc) {\n    \n  _id,\n  name,\n  slug,\n  tagline,\n  subtitle,\n  ribbon,\n  startingPrice,\n  arcticTripId,\n  durationLabel,\n  "river": river->{ "name": coalesce(riverName, name), slug },\n  "tripType": tripType->{ name, cardLabel, tagColor, slug },\n  "image": photos[0]\n,\n    duration,\n    minAge,\n    "minAgeOverrides": minAgeOverrides[]{ months, minAge, reason },\n    maxRapidClass,\n    seasonMonths,\n    craftTypes\n  }\n': TripFinderTripsQueryResult;
@@ -1986,7 +2198,11 @@ declare module '@sanity/client' {
         '\n  *[_type == "post"] | order(publishedAt desc) {\n    _id,\n    title,\n    slug,\n    excerpt,\n    mainImage,\n    publishedAt,\n    category\n  }\n': AllPostsQueryResult;
         '\n  *[_type == "post" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    excerpt,\n    mainImage,\n    publishedAt,\n    category,\n    body\n  }\n': PostBySlugQueryResult;
         '\n  *[_type == "page" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    content\n  }\n': PageBySlugQueryResult;
-        '\n  *[_type == "homepage"][0] {\n    heroHeading,\n    heroImage,\n    "heroImageAlt": heroImage.alt,\n    heroCtaText,\n    heroCtaLink,\n    "featuredTrips": featuredTrips[]->{ \n  _id,\n  name,\n  slug,\n  tagline,\n  subtitle,\n  ribbon,\n  startingPrice,\n  arcticTripId,\n  durationLabel,\n  "river": river->{ "name": coalesce(riverName, name), slug },\n  "tripType": tripType->{ name, cardLabel, tagColor, slug },\n  "image": photos[0]\n },\n    storyBody,\n    storyImageLeft,\n    storyImagePortrait,\n    storyCtaText,\n    storyCtaLink,\n    "rivers": rivers[]->{\n      _id,\n      name,\n      slug,\n      image,\n      description\n    },\n    learnContent[]{\n      _key,\n      title,\n      "image": coalesce(\n        image,\n        *[_type == "post" && "/blog/" + slug.current == ^.link][0].mainImage\n      ),\n      link,\n      isVideo\n    }\n  }\n': HomepageQueryResult;
+        '\n  *[_type == "homepage"][0] {\n    heroHeading,\n    heroImage,\n    "heroImageAlt": heroImage.alt,\n    "heroVideoPlaybackId": select(\n      heroVideo.asset->status == "ready" => heroVideo.asset->playbackId\n    ),\n    heroCtaText,\n    heroCtaLink,\n    "featuredTrips": featuredTrips[]->{ \n  _id,\n  name,\n  slug,\n  tagline,\n  subtitle,\n  ribbon,\n  startingPrice,\n  arcticTripId,\n  durationLabel,\n  "river": river->{ "name": coalesce(riverName, name), slug },\n  "tripType": tripType->{ name, cardLabel, tagColor, slug },\n  "image": photos[0]\n },\n    storyBody,\n    storyImageLeft,\n    storyImagePortrait,\n    storyCtaText,\n    storyCtaLink,\n    "rivers": rivers[]->{\n      _id,\n      name,\n      slug,\n      image,\n      description\n    },\n    learnContent[]{\n      _key,\n      title,\n      "image": coalesce(\n        image,\n        *[_type == "post" && "/blog/" + slug.current == ^.link][0].mainImage\n      ),\n      link,\n      isVideo\n    }\n  }\n': HomepageQueryResult;
         '\n  {\n    "homepage": *[_type == "homepage" && !(_id in path("drafts.**"))][0] { _updatedAt },\n    "tripTypes": *[_type == "tripType" && defined(slug.current) && !(_id in path("drafts.**"))] {\n      "slug": slug.current,\n      _updatedAt\n    },\n    "trips": *[_type == "trip" && defined(slug.current) && !(_id in path("drafts.**"))] | order(slug.current asc) {\n      "slug": slug.current,\n      _updatedAt\n    },\n    "rivers": *[_type == "river" && defined(slug.current) && !(_id in path("drafts.**"))] | order(slug.current asc) {\n      "slug": slug.current,\n      _updatedAt\n    },\n    "posts": *[_type == "post" && defined(slug.current) && !(_id in path("drafts.**"))] | order(slug.current asc) {\n      "slug": slug.current,\n      _updatedAt\n    },\n    "pages": *[_type == "page" && defined(slug.current) && !(_id in path("drafts.**"))] | order(slug.current asc) {\n      "slug": slug.current,\n      _updatedAt\n    }\n  }\n': SitemapQueryResult;
     }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module '@sanity/client' {
+    interface SanityQueries extends globalThis.SanityQueries {}
 }

@@ -311,12 +311,18 @@ export const pageBySlugQuery = defineQuery(`
 
 /** A Learn & Get Inspired card without its own photo borrows the main
     image of the blog post it links to, so it never renders as an empty
-    grey box. An image set on the card still wins. */
+    grey box. An image set on the card still wins. The hero video's
+    playback ID only comes through once Mux has finished encoding, so a
+    fresh upload never leaves the hero pointing at a stream that isn't
+    there yet. */
 export const homepageQuery = defineQuery(`
   *[_type == "homepage"][0] {
     heroHeading,
     heroImage,
     "heroImageAlt": heroImage.alt,
+    "heroVideoPlaybackId": select(
+      heroVideo.asset->status == "ready" => heroVideo.asset->playbackId
+    ),
     heroCtaText,
     heroCtaLink,
     "featuredTrips": featuredTrips[]->{ ${TRIP_CARD} },

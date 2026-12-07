@@ -26,42 +26,106 @@ function onSlowOrSavingData(): boolean {
     );
 }
 
+/** The built-in loop, used until an editor uploads a hero video in the
+    Studio. */
+export const FALLBACK_LOOP_SRC = '/hero/westwater-loop.mp4';
+
+const HLS_TYPE = 'application/vnd.apple.mpegurl';
+
+/** Mux's adaptive stream for a playback ID. */
+export function muxStreamUrl(playbackId: string): string {
+    return `https://stream.mux.com/${playbackId}.m3u8`;
+}
+
+type Engine =
+    // A plain MP4 file: the built-in loop.
+    | 'file'
+    // The browser plays HLS itself: iPhones, which have no MediaSource.
+    | 'native'
+    // HLS through hls.js on Media Source Extensions: everything else.
+    | 'hlsjs';
+
+/** How this browser can play the hero, or null if it can't. hls.js wins
+    wherever MediaSource exists, because recent Chromium builds answer
+    "maybe" for HLS and then fail to play it, and hls.js picks a stream
+    size from the hero's box instead of the whole screen. */
+function pickEngine(playbackId: string | undefined): Engine | null {
+    const probe = document.createElement('video');
+    if (!playbackId) return probe.canPlayType('video/mp4') ? 'file' : null;
+    if ('MediaSource' in window) return 'hlsjs';
+    if (probe.canPlayType(HLS_TYPE)) return 'native';
+    return 'ManagedMediaSource' in window ? 'hlsjs' : null;
+}
+
 /**
- * The homepage hero video (default since 2026-11-06; it was the hero-video
- * demo flag). A 14 second muted loop of five steady shots: an aerial of
- * the Desolation gorge from the flight in, the big Westwater rapid from a
- * locked-off camera, Holiday rafts coming through that same frame, a camp
- * fajita spread, and the view past the plane's wing, which cuts back into
- * the gorge at the loop point.
+ * The homepage hero video. Editors upload it to the Homepage document in
+ * the Studio, and Mux encodes it and streams each visitor a size that fits
+ * their screen and connection. Until one is uploaded and Mux has finished
+ * with it, the built-in loop plays instead: a 14 second muted loop of five
+ * steady shots, an aerial of the Desolation gorge from the flight in, the
+ * big Westwater rapid from a locked-off camera, Holiday rafts coming
+ * through that same frame, a camp fajita spread, and the view past the
+ * plane's wing, which cuts back into the gorge at the loop point.
+ *
+ * The Mux stream plays through hls.js (its light build), loaded on demand
+ * after hydration, so a visitor who never gets the video never downloads
+ * it. iPhones have no MediaSource and play the stream themselves.
  *
  * It sits over the Studio photo, which is the fallback and the first
  * paint. The video only mounts after hydration, so the photo stays the
- * page's largest paint, and it fades in once it is actually playing.
- * Visitors who prefer reduced motion, or have Data Saver on, keep the
- * photo and get a play button instead. The pause button is there because
- * autoplaying motion longer than five seconds needs one (WCAG 2.2.2).
+ * page's largest paint, and it fades in once it is actually playing. If
+ * the stream fails, it never fades in and the photo stays. Visitors who
+ * prefer reduced motion, or have Data Saver on, keep the photo and get a
+ * play button instead. The pause button is there because autoplaying
+ * motion longer than five seconds needs one (WCAG 2.2.2).
  */
-export function HeroVideo() {
+export function HeroVideo({ playbackId }: { playbackId?: string }) {
     const ref = useRef<HTMLVideoElement>(null);
     const [mode, setMode] = useState<Mode>('photo');
+    const [engine, setEngine] = useState<Engine | null>(null);
     const [playing, setPlaying] = useState(false);
+    const src = playbackId ? muxStreamUrl(playbackId) : FALLBACK_LOOP_SRC;
 
     useEffect(() => {
-        const probe = document.createElement('video');
-        if (!probe.canPlayType('video/mp4')) return;
+        const picked = pickEngine(playbackId);
+        if (!picked) return;
         const reduce = window.matchMedia(
             '(prefers-reduced-motion: reduce)',
         ).matches;
         // Settled once on mount: the video is the default, and these are
         // the cases where it waits to be asked for.
         // eslint-disable-next-line react-hooks/set-state-in-effect
+        setEngine(picked);
         setMode(reduce || onSlowOrSavingData() ? 'offer' : 'play');
-    }, []);
+    }, [playbackId]);
 
     useEffect(() => {
-        if (mode !== 'play') return;
-        ref.current?.play().catch(() => setPlaying(false));
-    }, [mode]);
+        const video = ref.current;
+        if (mode !== 'play' || !video) return;
+        const start = () => video.play().catch(() => setPlaying(false));
+        if (engine !== 'hlsjs') {
+            void start();
+            return;
+        }
+        let cancelled = false;
+        let hls: { destroy(): void } | undefined;
+        void import('hls.js/light').then(({ default: Hls }) => {
+            if (cancelled || !Hls.isSupported()) return;
+            const player = new Hls({ capLevelToPlayerSize: true });
+            hls = player;
+            // A stream that can't recover leaves the photo showing.
+            player.on(Hls.Events.ERROR, (_event, data) => {
+                if (data.fatal) player.destroy();
+            });
+            player.on(Hls.Events.MANIFEST_PARSED, () => void start());
+            player.loadSource(src);
+            player.attachMedia(video);
+        });
+        return () => {
+            cancelled = true;
+            hls?.destroy();
+        };
+    }, [mode, engine, src]);
 
     if (mode === 'photo') return null;
 
@@ -86,7 +150,8 @@ export function HeroVideo() {
                 >
                     <video
                         ref={ref}
-                        src='/hero/westwater-loop.mp4'
+                        // hls.js attaches the stream itself.
+                        src={engine === 'hlsjs' ? undefined : src}
                         muted
                         loop
                         playsInline
