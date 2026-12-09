@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { FALLBACK_LOOP_SRC, HeroVideo, muxStreamUrl } from './HeroVideo';
+import { muxStreamUrl } from '@/lib/mux';
+import { FALLBACK_LOOP_SRC, HeroVideo } from './HeroVideo';
 
 // A stand-in for hls.js: records what it was given and lets a test fire
 // its events.

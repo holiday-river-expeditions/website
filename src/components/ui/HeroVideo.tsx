@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { muxStreamUrl } from '@/lib/mux';
 
 type Mode =
     // Before hydration, or the browser can't play MP4: the photo only.
@@ -31,11 +32,6 @@ function onSlowOrSavingData(): boolean {
 export const FALLBACK_LOOP_SRC = '/hero/westwater-loop.mp4';
 
 const HLS_TYPE = 'application/vnd.apple.mpegurl';
-
-/** Mux's adaptive stream for a playback ID. */
-export function muxStreamUrl(playbackId: string): string {
-    return `https://stream.mux.com/${playbackId}.m3u8`;
-}
 
 type Engine =
     // A plain MP4 file: the built-in loop.
@@ -71,13 +67,16 @@ function pickEngine(playbackId: string | undefined): Engine | null {
  * after hydration, so a visitor who never gets the video never downloads
  * it. iPhones have no MediaSource and play the stream themselves.
  *
- * It sits over the Studio photo, which is the fallback and the first
- * paint. The video only mounts after hydration, so the photo stays the
- * page's largest paint, and it fades in once it is actually playing. If
- * the stream fails, it never fades in and the photo stays. Visitors who
- * prefer reduced motion, or have Data Saver on, keep the photo and get a
- * play button instead. The pause button is there because autoplaying
- * motion longer than five seconds needs one (WCAG 2.2.2).
+ * It sits over a still, which is the first paint and the fallback: the
+ * uploaded video's own first frame, or the Studio photo under the built-in
+ * loop (see Hero). The video only mounts after hydration, so the still
+ * stays the page's largest paint, and it fades in once it is actually
+ * playing. If the stream fails, it never fades in and the still stays.
+ * Visitors who prefer reduced motion, or have Data Saver on, keep the
+ * still and get a play button instead. So does a phone that refuses
+ * autoplay, such as an iPhone in Low Power Mode. The pause button is there
+ * because autoplaying motion longer than five seconds needs one (WCAG
+ * 2.2.2).
  */
 export function HeroVideo({ playbackId }: { playbackId?: string }) {
     const ref = useRef<HTMLVideoElement>(null);

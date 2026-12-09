@@ -3,6 +3,7 @@ import { preload } from 'react-dom';
 import { AnniversaryBadge } from '@/components/ui/AnniversaryBadge';
 import { Button } from '@/components/ui/Button';
 import { HeroVideo } from '@/components/ui/HeroVideo';
+import { muxPosterSrcSet, muxPosterUrl } from '@/lib/mux';
 
 /** Homepage hero crop size: its 1440:600 display box at 2x DPR. Pass these
     to imageUrl / placeholderUrl for anything shown in the hero. */
@@ -18,6 +19,12 @@ export const HERO_PHONE_HEIGHT = 1380;
 const PHONE = '(max-width: 767px)';
 const WIDE = '(min-width: 768px)';
 
+/** How wide the video's first frame draws. It covers the hero box the way
+    the video does, so on phones a 16:9 frame filling the 460px height is
+    818px wide. From md up the box is wider than 16:9 and the frame spans
+    the screen. */
+const STILL_SIZES = `${PHONE} 818px, 100vw`;
+
 interface HeroProps {
     heading: string;
     backgroundImage: string;
@@ -31,8 +38,9 @@ interface HeroProps {
     phonePlaceholder?: string;
     /** Alt text for the banner photo; empty string = decorative. */
     imageAlt?: string;
-    /** Mux playback ID of the Studio hero video. Without one the built-in
-        loop plays. */
+    /** Mux playback ID of the Studio hero video. With one, the hero opens
+        on the video's first frame and the photo isn't used. Without one
+        the built-in loop plays over the photo. */
     videoPlaybackId?: string;
     /** The authored button under the headline (Homepage → Hero in the
         Studio). Editors point it wherever the season needs — /trip-finder
@@ -68,19 +76,23 @@ export function Hero({
                 {/* Banner image. The evergreen base keeps the white headline
                     legible before a photo is set. */}
                 <div className='absolute inset-0 overflow-hidden bg-evergreen'>
-                    {backgroundImage && (
-                        <div className='absolute inset-0'>
-                            <StudioPhoto
-                                wide={backgroundImage}
-                                widePlaceholder={placeholderImage}
-                                phone={phoneImage}
-                                phonePlaceholder={phonePlaceholder}
-                                alt={imageAlt}
-                            />
-                        </div>
+                    {videoPlaybackId ? (
+                        <VideoStill playbackId={videoPlaybackId} />
+                    ) : (
+                        backgroundImage && (
+                            <div className='absolute inset-0'>
+                                <StudioPhoto
+                                    wide={backgroundImage}
+                                    widePlaceholder={placeholderImage}
+                                    phone={phoneImage}
+                                    phonePlaceholder={phonePlaceholder}
+                                    alt={imageAlt}
+                                />
+                            </div>
+                        )
                     )}
-                    {/* The video fades in over the photo once it plays.
-                        The photo is the fallback and the first paint. */}
+                    {/* The video fades in over the still once it plays.
+                        The still is the fallback and the first paint. */}
                     <HeroVideo playbackId={videoPlaybackId} />
                     {/* Subtle overlay for headline legibility */}
                     <div className='absolute inset-0 bg-onyx/20' />
@@ -144,6 +156,56 @@ export function Hero({
                 </span>
             </div>
         </section>
+    );
+}
+
+/**
+ * The first frame of the uploaded hero video, as the hero's first paint.
+ * The page opens on the frame the video starts from, so the video seems to
+ * start moving in place. With the Studio photo there, the hero opened on
+ * one picture and cut to another a second or two later (Darius,
+ * 2026-12-09).
+ *
+ * The frame is uncropped and drawn with object-cover, the same way the
+ * video is, so the two line up at every screen size. It carries the same
+ * centre shade the video does, so nothing darkens when the video fades in.
+ * A 64px copy sits underneath while the full frame loads. The frame is
+ * decorative, like the video over it.
+ */
+function VideoStill({ playbackId }: { playbackId: string }) {
+    const src = muxPosterUrl(playbackId, 1920);
+    const srcSet = muxPosterSrcSet(playbackId);
+
+    preload(src, {
+        as: 'image',
+        imageSrcSet: srcSet,
+        imageSizes: STILL_SIZES,
+        fetchPriority: 'high',
+    });
+
+    return (
+        <>
+            <div
+                aria-hidden
+                className='absolute inset-0 bg-cover bg-center'
+                style={{
+                    backgroundImage: `url(${muxPosterUrl(playbackId, 64)})`,
+                }}
+            />
+            {/* Mux already serves the frame as WebP at each width, cached
+                on its CDN. next/image would fetch and re-encode it. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src={src}
+                srcSet={srcSet}
+                sizes={STILL_SIZES}
+                alt=''
+                loading='eager'
+                fetchPriority='high'
+                className='absolute inset-0 h-full w-full object-cover'
+            />
+            <div className='absolute inset-0 bg-radial from-onyx/35 to-transparent' />
+        </>
     );
 }
 
