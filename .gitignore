@@ -53,3 +53,6 @@ schema.json
 
 # claude code worktrees
 /.claude/worktrees/
+
+# blog import dry-run output (scripts/import-blog-posts.mjs)
+/scripts/blog-import/out/

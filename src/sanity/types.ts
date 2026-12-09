@@ -385,6 +385,8 @@ export type Post = {
               media?: unknown;
               hotspot?: SanityImageHotspot;
               crop?: SanityImageCrop;
+              alt?: string;
+              caption?: string;
               _type: 'image';
               _key: string;
           }
@@ -2034,6 +2036,8 @@ export type PostBySlugQueryResult = {
               media?: unknown;
               hotspot?: SanityImageHotspot;
               crop?: SanityImageCrop;
+              alt?: string;
+              caption?: string;
               _type: 'image';
               _key: string;
           }
