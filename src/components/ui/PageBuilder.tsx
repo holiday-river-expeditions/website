@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import {
     PAGE_BANNER_HEIGHT,
+    PAGE_BANNER_PHONE_HEIGHT,
+    PAGE_BANNER_PHONE_WIDTH,
     PAGE_BANNER_WIDTH,
     PageBanner,
 } from '@/components/ui/PageBanner';
@@ -113,12 +115,18 @@ function HeroBlockSection({
         PAGE_BANNER_WIDTH,
         PAGE_BANNER_HEIGHT,
     );
+    const heroPhonePhoto = imageUrl(
+        block.backgroundImage,
+        PAGE_BANNER_PHONE_WIDTH,
+        PAGE_BANNER_PHONE_HEIGHT,
+    );
     // The first hero is the page's h1; any later hero demotes to h2.
     const Heading = isFirst ? 'h1' : 'h2';
 
     return (
         <PageBanner
             image={heroPhoto}
+            phoneImage={heroPhonePhoto}
             imageAlt={block.heading ?? ''}
             preload={isFirst}
         >

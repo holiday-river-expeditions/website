@@ -1,6 +1,8 @@
 import { Section } from '@/components/ui/Section';
 import {
     PAGE_BANNER_HEIGHT,
+    PAGE_BANNER_PHONE_HEIGHT,
+    PAGE_BANNER_PHONE_WIDTH,
     PAGE_BANNER_WIDTH,
     PageBanner,
 } from '@/components/ui/PageBanner';
@@ -30,6 +32,11 @@ export function TripTypeLanding({ tripType, allTrips }: TripTypeLandingProps) {
         PAGE_BANNER_WIDTH,
         PAGE_BANNER_HEIGHT,
     );
+    const heroPhonePhoto = imageUrl(
+        tripType.image,
+        PAGE_BANNER_PHONE_WIDTH,
+        PAGE_BANNER_PHONE_HEIGHT,
+    );
     const trips = tripType.trips ?? [];
     // "View All Trips" opens the rest of the catalog in place rather than
     // bouncing to /trips (Justin's build-out doc), so only the trips not
@@ -39,7 +46,11 @@ export function TripTypeLanding({ tripType, allTrips }: TripTypeLandingProps) {
 
     return (
         <>
-            <PageBanner image={heroPhoto} imageAlt={tripType.name ?? ''}>
+            <PageBanner
+                image={heroPhoto}
+                phoneImage={heroPhonePhoto}
+                imageAlt={tripType.name ?? ''}
+            >
                 <h1 className='font-alt-gothic text-h2 font-black uppercase leading-h2 text-holiday-white md:text-h1 md:leading-h1'>
                     {tripType.name}
                 </h1>

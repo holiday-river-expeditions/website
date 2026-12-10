@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import {
     PAGE_BANNER_HEIGHT,
+    PAGE_BANNER_PHONE_HEIGHT,
+    PAGE_BANNER_PHONE_WIDTH,
     PAGE_BANNER_WIDTH,
     PageBanner,
 } from '@/components/ui/PageBanner';
@@ -46,11 +48,20 @@ export default async function RiverPage({ params }: RiverPageProps) {
         PAGE_BANNER_WIDTH,
         PAGE_BANNER_HEIGHT,
     );
+    const heroPhonePhoto = imageUrl(
+        river.image,
+        PAGE_BANNER_PHONE_WIDTH,
+        PAGE_BANNER_PHONE_HEIGHT,
+    );
     const trips = river.trips ?? [];
 
     return (
         <>
-            <PageBanner image={heroPhoto} imageAlt={river.name ?? ''}>
+            <PageBanner
+                image={heroPhoto}
+                phoneImage={heroPhonePhoto}
+                imageAlt={river.name ?? ''}
+            >
                 <h1 className='font-alt-gothic text-h2 font-black uppercase leading-h2 text-holiday-white md:text-h1 md:leading-h1'>
                     {river.name}
                 </h1>
