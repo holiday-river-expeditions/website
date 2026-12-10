@@ -271,7 +271,8 @@ export const siteSettingsQuery = defineQuery(`
     address,
     socialLinks,
     reviews,
-    whatsIncluded
+    whatsIncluded,
+    blogBannerImage
   }
 `);
 

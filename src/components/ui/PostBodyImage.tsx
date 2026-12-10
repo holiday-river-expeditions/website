@@ -1,6 +1,7 @@
 import type { PortableTextComponents } from '@portabletext/react';
 import Image from 'next/image';
 import { imageUrl } from '@/lib/sanity';
+import { imageSize, type SizedImage } from '@/lib/sanity/image-size';
 import { richTextComponents } from './RichText';
 
 /** The text column's width on a wide screen (max-w-3xl). */
@@ -8,8 +9,7 @@ const COLUMN_WIDTH = 768;
 /** The tallest a picture may show, so one portrait does not fill a screen. */
 const MAX_HEIGHT = 576;
 
-interface PostBodyImageValue {
-    asset?: { _ref?: string };
+interface PostBodyImageValue extends SizedImage {
     alt?: string;
     caption?: string;
 }
@@ -22,13 +22,10 @@ interface PostBodyImageValue {
  * capped in height.
  */
 export function PostBodyImage({ value }: { value: PostBodyImageValue }) {
-    // A Sanity image reference carries the file's size:
-    // image-<id>-<width>x<height>-<format>
-    const size = value.asset?._ref?.match(/-(\d+)x(\d+)-[a-z0-9]+$/);
+    const size = imageSize(value);
     if (!size) return null;
-    const naturalWidth = Number(size[1]);
-    const naturalHeight = Number(size[2]);
-    const shape = naturalWidth / naturalHeight;
+    const naturalWidth = size.width;
+    const shape = size.width / size.height;
 
     // Shown size in CSS pixels: the file's own width, held inside the
     // column and under the height cap.

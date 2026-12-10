@@ -31,6 +31,8 @@ export const post = defineType({
             title: 'Main Image',
             type: 'image',
             options: { hotspot: true },
+            description:
+                'A photo 1440 pixels wide or more fills the banner at the top of the post. A smaller one shows at its own size above the text, and the banner uses the Blog Banner Image from Site Settings.',
         }),
         defineField({
             name: 'publishedAt',

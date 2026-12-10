@@ -55,6 +55,14 @@ export const siteSettings = defineType({
                 'The checklist under Highlights on every trip page: meals, guides, gear, shuttles, one line per item. Edit it once here. A trip that differs (Desolation) overrides it on its own document under Trip Details.',
         }),
         defineField({
+            name: 'blogBannerImage',
+            title: 'Blog Banner Image',
+            type: 'image',
+            options: { hotspot: true },
+            description:
+                'Shown across the top of a blog post when the post has no Main Image, or its Main Image is under 1440 pixels wide. Use a photo at least 2880 pixels wide. A post with a larger Main Image shows its own.',
+        }),
+        defineField({
             name: 'socialLinks',
             title: 'Social Links',
             type: 'object',

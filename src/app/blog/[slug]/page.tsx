@@ -7,9 +7,13 @@ import {
     PAGE_BANNER_WIDTH,
     PageBanner,
 } from '@/components/ui/PageBanner';
-import { postBodyComponents } from '@/components/ui/PostBodyImage';
+import {
+    PostBodyImage,
+    postBodyComponents,
+} from '@/components/ui/PostBodyImage';
 import { Section } from '@/components/ui/Section';
-import { getPostBySlug, imageUrl } from '@/lib/sanity';
+import { fillsBanner, pictureInBody } from '@/lib/post-banner';
+import { getPostBySlug, getSiteSettings, imageUrl } from '@/lib/sanity';
 import { openGraphFor } from '@/lib/seo';
 
 // Same ISR window as the homepage: Studio edits go live within a minute.
@@ -55,16 +59,33 @@ export default async function PostPage({ params }: PostPageProps) {
     const post = await getPostBySlug(slug);
     if (!post) notFound();
 
+    // A main image wide enough to span the page fills the banner. A
+    // smaller one would be enlarged and look soft, so the banner takes the
+    // shared blog photo from Site Settings and the post's own picture
+    // shows at its real size above the text.
+    const ownBanner = fillsBanner(post.mainImage);
+    const bannerImage = ownBanner
+        ? post.mainImage
+        : (await getSiteSettings())?.blogBannerImage;
     const heroPhoto = imageUrl(
-        post.mainImage,
+        bannerImage,
         PAGE_BANNER_WIDTH,
         PAGE_BANNER_HEIGHT,
     );
+    const leadPicture =
+        !ownBanner &&
+        post.mainImage?.asset &&
+        !pictureInBody(post.mainImage, post.body)
+            ? post.mainImage
+            : null;
     const category = post.category ? categoryLabels[post.category] : null;
 
     return (
         <>
-            <PageBanner image={heroPhoto} imageAlt={post.title ?? ''}>
+            <PageBanner
+                image={heroPhoto}
+                imageAlt={ownBanner ? (post.title ?? '') : ''}
+            >
                 {category && (
                     <span className='inline-block bg-teal px-3.5 py-1.5 text-[14px] font-bold leading-tight text-holiday-white'>
                         {category}
@@ -82,6 +103,16 @@ export default async function PostPage({ params }: PostPageProps) {
 
             <Section background='white' className='py-12 md:py-16'>
                 <div className='mx-auto max-w-3xl'>
+                    {leadPicture && (
+                        <div className='-mt-4 mb-2'>
+                            <PostBodyImage
+                                value={{
+                                    ...leadPicture,
+                                    alt: post.title ?? '',
+                                }}
+                            />
+                        </div>
+                    )}
                     {/* No placeholder when empty — an unwritten post should
                         read as a shorter page, not as a note to the editor. */}
                     {post.body && (
