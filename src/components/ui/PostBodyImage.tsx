@@ -1,7 +1,11 @@
 import type { PortableTextComponents } from '@portabletext/react';
 import Image from 'next/image';
 import { imageUrl } from '@/lib/sanity';
-import { imageSize, type SizedImage } from '@/lib/sanity/image-size';
+import {
+    fitPicture,
+    imageSize,
+    type SizedImage,
+} from '@/lib/sanity/image-size';
 import { richTextComponents } from './RichText';
 
 /** The text column's width on a wide screen (max-w-3xl). */
@@ -24,19 +28,11 @@ interface PostBodyImageValue extends SizedImage {
 export function PostBodyImage({ value }: { value: PostBodyImageValue }) {
     const size = imageSize(value);
     if (!size) return null;
-    const naturalWidth = size.width;
-    const shape = size.width / size.height;
-
-    // Shown size in CSS pixels: the file's own width, held inside the
-    // column and under the height cap.
-    let shownWidth = Math.min(naturalWidth, COLUMN_WIDTH);
-    if (shownWidth / shape > MAX_HEIGHT) {
-        shownWidth = Math.round(MAX_HEIGHT * shape);
-    }
-    // Requested size: up to twice that for dense screens, never more
-    // than the file holds.
-    const width = Math.min(naturalWidth, shownWidth * 2);
-    const height = Math.round(width / shape);
+    const { shownWidth, width, height } = fitPicture(
+        size,
+        COLUMN_WIDTH,
+        MAX_HEIGHT,
+    );
 
     return (
         <figure className='py-4'>

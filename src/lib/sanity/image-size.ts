@@ -31,3 +31,23 @@ export function imageSize(
         height: Math.round(Number(size[2]) * down),
     };
 }
+
+/**
+ * How large to show a picture so it is never enlarged past its own
+ * pixels and stays inside a box. `shownWidth` is the width on the page
+ * in CSS pixels. `width` and `height` are the size to ask Sanity for: up
+ * to twice that for dense screens, never more than the file holds.
+ */
+export function fitPicture(
+    size: { width: number; height: number },
+    maxWidth: number,
+    maxHeight: number,
+): { shownWidth: number; width: number; height: number } {
+    const shape = size.width / size.height;
+    let shownWidth = Math.min(size.width, maxWidth);
+    if (shownWidth / shape > maxHeight) {
+        shownWidth = Math.round(maxHeight * shape);
+    }
+    const width = Math.min(size.width, shownWidth * 2);
+    return { shownWidth, width, height: Math.round(width / shape) };
+}

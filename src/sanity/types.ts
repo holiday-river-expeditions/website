@@ -222,13 +222,6 @@ export type SiteSettings = {
         googleUrl?: string;
     };
     whatsIncluded?: Array<string>;
-    blogBannerImage?: {
-        asset?: SanityImageAssetReference;
-        media?: unknown;
-        hotspot?: SanityImageHotspot;
-        crop?: SanityImageCrop;
-        _type: 'image';
-    };
     socialLinks?: {
         facebook?: string;
         instagram?: string;
@@ -1953,7 +1946,7 @@ export type AllFaqsQueryResult = Array<{
 
 // Source: src/lib/sanity/queries.ts
 // Variable: siteSettingsQuery
-// Query: *[_type == "siteSettings"][0] {    phone,    email,    address,    socialLinks,    reviews,    whatsIncluded,    blogBannerImage  }
+// Query: *[_type == "siteSettings"][0] {    phone,    email,    address,    socialLinks,    reviews,    whatsIncluded  }
 export type SiteSettingsQueryResult = {
     phone: string | null;
     email: string | null;
@@ -1970,13 +1963,6 @@ export type SiteSettingsQueryResult = {
         googleUrl?: string;
     } | null;
     whatsIncluded: Array<string> | null;
-    blogBannerImage: {
-        asset?: SanityImageAssetReference;
-        media?: unknown;
-        hotspot?: SanityImageHotspot;
-        crop?: SanityImageCrop;
-        _type: 'image';
-    } | null;
 } | null;
 
 // Source: src/lib/sanity/queries.ts
@@ -2212,7 +2198,7 @@ declare global {
         '\n  *[_type == "specialtyType" && count(arcticKeywords) > 0] | order(order asc, name asc) {\n    _id,\n    name,\n    slug,\n    arcticKeywords\n  }\n': SpecialtyFamiliesQueryResult;
         '\n  *[_type == "trip" && (count(specialtyDepartures) > 0 || defined(arcticTripId))] | order(name asc) {\n    _id,\n    name,\n    slug,\n    startingPrice,\n    arcticTripId,\n    "image": photos[0],\n    "entries": specialtyDepartures[]{\n      _key,\n      startDate,\n      label,\n      note,\n      slug,\n      image,\n      phoneOnly,\n      priceText,\n      lengthText,\n      "specialtyType": specialtyType->{ _id, name, slug }\n    }\n  }\n': SpecialtyDatedTripsQueryResult;
         '\n  *[_type == "faq"] | order(category asc, order asc) {\n    _id,\n    question,\n    answer,\n    category\n  }\n': AllFaqsQueryResult;
-        '\n  *[_type == "siteSettings"][0] {\n    phone,\n    email,\n    address,\n    socialLinks,\n    reviews,\n    whatsIncluded,\n    blogBannerImage\n  }\n': SiteSettingsQueryResult;
+        '\n  *[_type == "siteSettings"][0] {\n    phone,\n    email,\n    address,\n    socialLinks,\n    reviews,\n    whatsIncluded\n  }\n': SiteSettingsQueryResult;
         '\n  *[_type == "post"] | order(publishedAt desc) {\n    _id,\n    title,\n    slug,\n    excerpt,\n    mainImage,\n    publishedAt,\n    category\n  }\n': AllPostsQueryResult;
         '\n  *[_type == "post" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    excerpt,\n    mainImage,\n    publishedAt,\n    category,\n    body\n  }\n': PostBySlugQueryResult;
         '\n  *[_type == "page" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    content\n  }\n': PageBySlugQueryResult;
