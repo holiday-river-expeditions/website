@@ -1,6 +1,6 @@
 import { getImageProps } from 'next/image';
 import type { ReactNode } from 'react';
-import { preload as preloadImage } from 'react-dom';
+import { ImagePreload } from '@/components/ui/ImagePreload';
 
 /**
  * The banner every inner page opens with — trip, section, landing, blog
@@ -76,6 +76,9 @@ export function PageBanner({
  * The banner photo, art-directed the way the homepage hero's is: the wide
  * crop from md up and the portrait crop on phones. Each is preloaded only
  * at its own breakpoint, so a phone never fetches the wide one.
+ *
+ * The preloads go through `ImagePreload`, a client component, so they
+ * reach the head on routes rendered per request as well.
  */
 function BannerPhoto({
     wide,
@@ -106,42 +109,41 @@ function BannerPhoto({
           }).props
         : undefined;
 
-    if (preload) {
-        preloadImage(img.src, {
-            as: 'image',
-            imageSrcSet: wideSet,
-            imageSizes: '100vw',
-            fetchPriority: 'high',
-            media: phoneProps ? WIDE : undefined,
-        });
-        if (phoneProps) {
-            preloadImage(phoneProps.src, {
-                as: 'image',
-                imageSrcSet: phoneProps.srcSet,
-                imageSizes: '100vw',
-                fetchPriority: 'high',
-                media: PHONE,
-            });
-        }
-    }
-
     return (
-        <picture>
-            {phoneProps && (
-                <source
-                    media={PHONE}
-                    srcSet={phoneProps.srcSet}
+        <>
+            {preload && (
+                <ImagePreload
+                    src={img.src}
+                    srcSet={wideSet}
                     sizes='100vw'
+                    media={phoneProps ? WIDE : undefined}
                 />
             )}
-            <img
-                {...img}
-                srcSet={wideSet}
-                alt={alt}
-                loading={preload ? 'eager' : 'lazy'}
-                fetchPriority={preload ? 'high' : 'auto'}
-                className='absolute inset-0 h-full w-full object-cover'
-            />
-        </picture>
+            {preload && phoneProps && (
+                <ImagePreload
+                    src={phoneProps.src}
+                    srcSet={phoneProps.srcSet}
+                    sizes='100vw'
+                    media={PHONE}
+                />
+            )}
+            <picture>
+                {phoneProps && (
+                    <source
+                        media={PHONE}
+                        srcSet={phoneProps.srcSet}
+                        sizes='100vw'
+                    />
+                )}
+                <img
+                    {...img}
+                    srcSet={wideSet}
+                    alt={alt}
+                    loading={preload ? 'eager' : 'lazy'}
+                    fetchPriority={preload ? 'high' : 'auto'}
+                    className='absolute inset-0 h-full w-full object-cover'
+                />
+            </picture>
+        </>
     );
 }
