@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { convertPostHtml, htmlToText, imageCandidates } from './convert.mjs';
+import {
+    convertPostHtml,
+    featuredCandidates,
+    htmlToText,
+    imageCandidates,
+} from './convert.mjs';
 import { JSDOM } from 'jsdom';
 
 const text = (block) => block.children.map((child) => child.text).join('');
@@ -178,5 +183,32 @@ describe('htmlToText', () => {
             'Best Time for River Rafting in UT & CO',
         );
         expect(htmlToText('<p>When is it,&#8230;</p>\n')).toBe('When is it,…');
+    });
+});
+
+describe('featuredCandidates', () => {
+    it('tries the untouched upload before the copy edited in WordPress', () => {
+        expect(
+            featuredCandidates(
+                `${UPLOADS}/2019/08/River-Songs-e1566838632850.jpg`,
+            ),
+        ).toEqual([
+            `${UPLOADS}/2019/08/River-Songs.jpg`,
+            `${UPLOADS}/2019/08/River-Songs-e1566838632850.jpg`,
+        ]);
+    });
+
+    it('leaves an unedited picture alone', () => {
+        expect(featuredCandidates(`${UPLOADS}/2023/03/Lodore.jpg`)).toEqual([
+            `${UPLOADS}/2023/03/Lodore.jpg`,
+        ]);
+        // A short number after -e is part of the name, not an edit stamp.
+        expect(featuredCandidates(`${UPLOADS}/2020/01/raft-e12.png`)).toEqual([
+            `${UPLOADS}/2020/01/raft-e12.png`,
+        ]);
+    });
+
+    it('returns nothing when the post has no featured picture', () => {
+        expect(featuredCandidates(undefined)).toEqual([]);
     });
 });

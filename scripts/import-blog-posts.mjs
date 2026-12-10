@@ -30,7 +30,11 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createClient } from '@sanity/client';
-import { convertPostHtml, htmlToText } from './blog-import/convert.mjs';
+import {
+    convertPostHtml,
+    featuredCandidates,
+    htmlToText,
+} from './blog-import/convert.mjs';
 import { createLinkResolver, parseRedirectMap } from './blog-import/links.mjs';
 
 const args = process.argv.slice(2);
@@ -176,6 +180,12 @@ for (const slug of slugs) {
             ? post.yoast_head_json?.og_image?.[0]?.url
             : undefined);
     if (!mainImageUrl) warnings.push('No featured picture on the old site.');
+    const mainImageUrls = featuredCandidates(mainImageUrl);
+    if (mainImageUrls.length > 1) {
+        warnings.push(
+            `Featured picture was edited in WordPress. The untouched upload is tried first: ${mainImageUrls[0]}`,
+        );
+    }
 
     docs.push({
         warnings,
@@ -186,7 +196,7 @@ for (const slug of slugs) {
             slug: { _type: 'slug', current: slug },
             ...(excerpt ? { excerpt } : {}),
             ...(mainImageUrl
-                ? { mainImage: { _type: 'image', _sourceUrls: [mainImageUrl] } }
+                ? { mainImage: { _type: 'image', _sourceUrls: mainImageUrls } }
                 : {}),
             publishedAt: `${post.date_gmt}Z`,
             ...(category ? { category } : {}),
