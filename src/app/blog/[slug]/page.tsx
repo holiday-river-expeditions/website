@@ -8,7 +8,9 @@ import {
     PageBanner,
 } from '@/components/ui/PageBanner';
 import { postBodyComponents } from '@/components/ui/PostBodyImage';
+import { PostHeader } from '@/components/ui/PostHeader';
 import { Section } from '@/components/ui/Section';
+import { fillsBanner, pictureInBody } from '@/lib/post-banner';
 import { getPostBySlug, imageUrl } from '@/lib/sanity';
 import { openGraphFor } from '@/lib/seo';
 
@@ -55,30 +57,63 @@ export default async function PostPage({ params }: PostPageProps) {
     const post = await getPostBySlug(slug);
     if (!post) notFound();
 
-    const heroPhoto = imageUrl(
-        post.mainImage,
-        PAGE_BANNER_WIDTH,
-        PAGE_BANNER_HEIGHT,
-    );
+    // A main image wide enough to span the page fills the banner. A
+    // smaller one would be enlarged and look soft, so the post opens with
+    // PostHeader instead, which shows the picture at its real size beside
+    // the title. It is left out there when the body already shows it.
+    const ownBanner = fillsBanner(post.mainImage);
+    const sidePicture =
+        !ownBanner &&
+        post.mainImage?.asset &&
+        !pictureInBody(post.mainImage, post.body)
+            ? post.mainImage
+            : null;
     const category = post.category ? categoryLabels[post.category] : null;
+    const chip = category && (
+        <span className='inline-block bg-teal px-3.5 py-1.5 text-[14px] font-bold leading-tight text-holiday-white'>
+            {category}
+        </span>
+    );
+    const date = post.publishedAt
+        ? dateFormat.format(new Date(post.publishedAt))
+        : null;
 
     return (
         <>
-            <PageBanner image={heroPhoto} imageAlt={post.title ?? ''}>
-                {category && (
-                    <span className='inline-block bg-teal px-3.5 py-1.5 text-[14px] font-bold leading-tight text-holiday-white'>
-                        {category}
-                    </span>
-                )}
-                <h1 className='mt-3 font-alt-gothic text-h2 font-black uppercase leading-h2 text-holiday-white md:text-h1 md:leading-h1'>
-                    {post.title}
-                </h1>
-                {post.publishedAt && (
-                    <p className='mt-2 text-[13px] uppercase tracking-wider text-holiday-white'>
-                        {dateFormat.format(new Date(post.publishedAt))}
-                    </p>
-                )}
-            </PageBanner>
+            {ownBanner ? (
+                <PageBanner
+                    image={imageUrl(
+                        post.mainImage,
+                        PAGE_BANNER_WIDTH,
+                        PAGE_BANNER_HEIGHT,
+                    )}
+                    imageAlt={post.title ?? ''}
+                >
+                    {chip}
+                    <h1 className='mt-3 font-alt-gothic text-h2 font-black uppercase leading-h2 text-holiday-white md:text-h1 md:leading-h1'>
+                        {post.title}
+                    </h1>
+                    {date && (
+                        <p className='mt-2 text-[13px] uppercase tracking-wider text-holiday-white'>
+                            {date}
+                        </p>
+                    )}
+                </PageBanner>
+            ) : (
+                <PostHeader picture={sidePicture} pictureAlt={post.title ?? ''}>
+                    {chip}
+                    <h1
+                        className={`mt-3 font-alt-gothic text-h2 font-black uppercase leading-h2 text-onyx ${sidePicture ? '' : 'md:text-h1 md:leading-h1'}`}
+                    >
+                        {post.title}
+                    </h1>
+                    {date && (
+                        <p className='mt-3 text-[13px] uppercase tracking-wider text-onyx/70'>
+                            {date}
+                        </p>
+                    )}
+                </PostHeader>
+            )}
 
             <Section background='white' className='py-12 md:py-16'>
                 <div className='mx-auto max-w-3xl'>
