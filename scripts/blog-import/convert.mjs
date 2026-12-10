@@ -106,6 +106,20 @@ export function imageCandidates(img) {
     return [...new Set(out)];
 }
 
+/**
+ * The files worth trying for a post's featured picture, best first.
+ * When an editor scales a picture inside WordPress, it saves the result as
+ * `name-e1566838632850.jpg` and keeps the untouched upload as `name.jpg`.
+ * The featured picture fills the banner, so the untouched upload goes
+ * first. Pictures in the text keep the edited file, because they show at
+ * their own width and a larger file would change the layout.
+ */
+export function featuredCandidates(url) {
+    if (!url) return [];
+    const untouched = url.replace(/-e\d{10,}(\.[a-z0-9]+)$/i, '$1');
+    return untouched === url ? [url] : [untouched, url];
+}
+
 function isBlank(el) {
     return (
         el.textContent.replace(/[\s ]+/g, '') === '' &&
