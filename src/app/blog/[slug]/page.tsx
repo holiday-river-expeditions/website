@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import {
     PAGE_BANNER_HEIGHT,
+    PAGE_BANNER_PHONE_HEIGHT,
+    PAGE_BANNER_PHONE_WIDTH,
     PAGE_BANNER_WIDTH,
     PageBanner,
 } from '@/components/ui/PageBanner';
@@ -86,6 +88,11 @@ export default async function PostPage({ params }: PostPageProps) {
                         post.mainImage,
                         PAGE_BANNER_WIDTH,
                         PAGE_BANNER_HEIGHT,
+                    )}
+                    phoneImage={imageUrl(
+                        post.mainImage,
+                        PAGE_BANNER_PHONE_WIDTH,
+                        PAGE_BANNER_PHONE_HEIGHT,
                     )}
                     imageAlt={post.title ?? ''}
                 >

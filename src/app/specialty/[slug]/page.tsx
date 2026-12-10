@@ -9,6 +9,8 @@ import { ItinerarySection } from '@/components/ui/ItinerarySection';
 import { LandAcknowledgement } from '@/components/ui/LandAcknowledgement';
 import {
     PAGE_BANNER_HEIGHT,
+    PAGE_BANNER_PHONE_HEIGHT,
+    PAGE_BANNER_PHONE_WIDTH,
     PAGE_BANNER_WIDTH,
     PageBanner,
 } from '@/components/ui/PageBanner';
@@ -171,6 +173,11 @@ export default async function SpecialtyDatePage({
         PAGE_BANNER_WIDTH,
         PAGE_BANNER_HEIGHT,
     );
+    const heroPhonePhoto = imageUrl(
+        bannerPhoto,
+        PAGE_BANNER_PHONE_WIDTH,
+        PAGE_BANNER_PHONE_HEIGHT,
+    );
 
     const facts = specialtyDateFacts(tripFacts(trip), {
         fare,
@@ -189,6 +196,7 @@ export default async function SpecialtyDatePage({
         <>
             <PageBanner
                 image={heroPhoto}
+                phoneImage={heroPhonePhoto}
                 imageAlt={bannerPhoto?.alt ?? entry.label}
             >
                 {family?.name && (

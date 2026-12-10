@@ -12,6 +12,8 @@ import { ItinerarySection } from '@/components/ui/ItinerarySection';
 import { LandAcknowledgement } from '@/components/ui/LandAcknowledgement';
 import {
     PAGE_BANNER_HEIGHT,
+    PAGE_BANNER_PHONE_HEIGHT,
+    PAGE_BANNER_PHONE_WIDTH,
     PAGE_BANNER_WIDTH,
     PageBanner,
 } from '@/components/ui/PageBanner';
@@ -88,6 +90,11 @@ export default async function TripPage({ params }: TripPageProps) {
         trip.photos?.[0],
         PAGE_BANNER_WIDTH,
         PAGE_BANNER_HEIGHT,
+    );
+    const heroPhonePhoto = imageUrl(
+        trip.photos?.[0],
+        PAGE_BANNER_PHONE_WIDTH,
+        PAGE_BANNER_PHONE_HEIGHT,
     );
     const galleryPhotos = (trip.photos ?? []).slice(1, 9).map((photo) => ({
         key: photo._key,
@@ -198,6 +205,7 @@ export default async function TripPage({ params }: TripPageProps) {
                 pages). */}
             <PageBanner
                 image={heroPhoto}
+                phoneImage={heroPhonePhoto}
                 imageAlt={trip.photos?.[0]?.alt ?? trip.name ?? ''}
             >
                 {category && (
