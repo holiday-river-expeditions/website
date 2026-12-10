@@ -73,6 +73,12 @@ importers:
       '@playwright/test':
         specifier: ^1.62.1
         version: 1.62.1
+      '@portabletext/html':
+        specifier: 2.0.1
+        version: 2.0.1
+      '@portabletext/schema':
+        specifier: 3.0.1
+        version: 3.0.1
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
@@ -9889,7 +9895,7 @@ snapshots:
   '@sanity/ui@5.0.0-alpha.14(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@sanity-labs/design-tokens': 0.0.2-alpha.6
-      '@sanity/icons': 5.2.3(react@19.2.8)
+      '@sanity/icons': 5.4.0(react@19.2.8)
       clsx: 2.1.1
       comment-json: 5.0.0
       dialog-closedby-polyfill: 1.3.0

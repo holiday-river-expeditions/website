@@ -1,4 +1,4 @@
-import { defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
 import { richTextOf } from './blocks/divider';
 
 export const post = defineType({
@@ -57,7 +57,26 @@ export const post = defineType({
             name: 'body',
             title: 'Body',
             type: 'array',
-            of: [...richTextOf, { type: 'image' }],
+            of: [
+                ...richTextOf,
+                defineArrayMember({
+                    type: 'image',
+                    options: { hotspot: true },
+                    fields: [
+                        defineField({
+                            name: 'alt',
+                            title: 'Alt Text',
+                            type: 'string',
+                        }),
+                        defineField({
+                            name: 'caption',
+                            title: 'Caption',
+                            type: 'string',
+                            description: 'Shown under the picture.',
+                        }),
+                    ],
+                }),
+            ],
         }),
     ],
     preview: {
