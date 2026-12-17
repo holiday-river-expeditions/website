@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { BlogCategoryNav } from '@/components/ui/BlogCategoryNav';
+import { PostGrid } from '@/components/ui/PostGrid';
 import { Section } from '@/components/ui/Section';
 import { getAllPosts, imageUrl } from '@/lib/sanity';
 
@@ -13,18 +15,6 @@ export const metadata: Metadata = {
         'Stories from the canyon: trip preparation, conservation, and the culture and history of river country.',
     alternates: { canonical: '/blog' },
 };
-
-const categoryLabels: Record<string, string> = {
-    'trip-prep': 'Trip Prep',
-    conservation: 'Conservation',
-    'culture-history': 'Culture & History',
-};
-
-const dateFormat = new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-});
 
 export default async function BlogPage() {
     const posts = await getAllPosts();
@@ -39,6 +29,13 @@ export default async function BlogPage() {
                     Trip preparation, conservation, and stories from six decades
                     on the river.
                 </p>
+                {/* Category pages (HRE-38). Hidden until there are posts
+                    to browse. */}
+                {posts.length > 0 && (
+                    <div className='mt-8'>
+                        <BlogCategoryNav current={null} />
+                    </div>
+                )}
             </Section>
 
             {/* Featured (latest) post — full-width band on sand */}
@@ -99,57 +96,7 @@ export default async function BlogPage() {
                         Posts coming soon. Add them in the Studio.
                     </p>
                 ) : (
-                    <div
-                        data-reveal-stagger
-                        className='grid gap-10 sm:grid-cols-2 lg:grid-cols-3'
-                    >
-                        {posts.slice(1).map((post) => {
-                            const href = post.slug?.current
-                                ? `/blog/${post.slug.current}`
-                                : '#';
-                            const photo = imageUrl(post.mainImage, 760, 500);
-                            const category = post.category
-                                ? categoryLabels[post.category]
-                                : null;
-                            return (
-                                <article key={post._id}>
-                                    <Link href={href} className='group block'>
-                                        <div className='relative aspect-[3/2] overflow-hidden bg-holiday-grey/15'>
-                                            {photo && (
-                                                <Image
-                                                    src={photo}
-                                                    alt={post.title ?? ''}
-                                                    fill
-                                                    className='object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105'
-                                                    sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
-                                                />
-                                            )}
-                                        </div>
-                                        {category && (
-                                            <span className='mt-4 inline-block bg-teal px-3.5 py-1.5 text-[14px] font-bold leading-tight text-holiday-white'>
-                                                {category}
-                                            </span>
-                                        )}
-                                        <h2 className='mt-3 font-alt-gothic text-h3 font-black uppercase leading-h3 text-onyx transition-opacity group-hover:opacity-70'>
-                                            {post.title}
-                                        </h2>
-                                        {post.publishedAt && (
-                                            <p className='mt-1 text-[13px] uppercase tracking-wider text-onyx/70'>
-                                                {dateFormat.format(
-                                                    new Date(post.publishedAt),
-                                                )}
-                                            </p>
-                                        )}
-                                        {post.excerpt && (
-                                            <p className='mt-2 text-body leading-body text-onyx/80'>
-                                                {post.excerpt}
-                                            </p>
-                                        )}
-                                    </Link>
-                                </article>
-                            );
-                        })}
-                    </div>
+                    <PostGrid posts={posts.slice(1)} />
                 )}
             </Section>
         </>
