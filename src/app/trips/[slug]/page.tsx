@@ -96,7 +96,9 @@ export default async function TripPage({ params }: TripPageProps) {
         PAGE_BANNER_PHONE_WIDTH,
         PAGE_BANNER_PHONE_HEIGHT,
     );
-    const galleryPhotos = (trip.photos ?? []).slice(1, 9).map((photo) => ({
+    // Every photo after the first, which is the banner. There is no cap:
+    // the slideshow scrolls and its photos load as they come into view.
+    const galleryPhotos = (trip.photos ?? []).slice(1).map((photo) => ({
         key: photo._key,
         src: imageUrl(photo, 1600, 1067),
         alt: photo.alt ?? trip.name ?? '',
