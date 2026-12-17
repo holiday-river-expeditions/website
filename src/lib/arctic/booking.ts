@@ -47,6 +47,15 @@ export function getGuestSiteBase(): string {
     );
 }
 
+/**
+ * Arctic's e-news inquiry form on the guest site, the same form bikeraft.com
+ * embeds on /my-trip. A signup lands in Arctic as a person and an inquiry, so
+ * the site stores nothing itself.
+ */
+export function eNewsSignupUrl(): string {
+    return `${getGuestSiteBase()}/inquire/e-news-sign-up`;
+}
+
 /** Cart form field name for a pricing level: pl_ + slugified uniquename. */
 export function pricingLevelField(
     level: Pick<ArcticPricingLevel, 'uniquename'>,

@@ -310,28 +310,6 @@ export type MuxVideo = {
     asset?: MuxVideoAssetReference;
 };
 
-export type NewsletterSubscriber = {
-    _id: string;
-    _type: 'newsletterSubscriber';
-    _createdAt: string;
-    _updatedAt: string;
-    _rev: string;
-    email?: string;
-    subscribedAt?: string;
-};
-
-export type ContactSubmission = {
-    _id: string;
-    _type: 'contactSubmission';
-    _createdAt: string;
-    _updatedAt: string;
-    _rev: string;
-    name?: string;
-    email?: string;
-    message?: string;
-    submittedAt?: string;
-};
-
 export type Post = {
     _id: string;
     _type: 'post';
@@ -1132,8 +1110,6 @@ export type AllSanitySchemaTypes =
     | Homepage
     | MuxVideoAssetReference
     | MuxVideo
-    | NewsletterSubscriber
-    | ContactSubmission
     | Post
     | Slug
     | Page

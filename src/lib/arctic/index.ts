@@ -13,6 +13,7 @@ export {
     BookingError,
     checkoutUrl,
     createCartItem,
+    eNewsSignupUrl,
     getCartItems,
     getGuestSiteBase,
     getTripPricingLevels,

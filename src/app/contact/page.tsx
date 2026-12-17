@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { ContactForm } from '@/components/ui/ContactForm';
 import { Section } from '@/components/ui/Section';
 import { contactEmail } from '@/lib/contact-defaults';
 import { getSiteSettings } from '@/lib/sanity';
@@ -10,8 +9,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
     title: 'Contact Us',
-    description:
-        'Get in touch with Holiday River Expeditions: call, email, or send us a message.',
+    description: 'Get in touch with Holiday River Expeditions: call or email.',
     alternates: { canonical: '/contact' },
 };
 
@@ -51,7 +49,7 @@ export default async function ContactPage() {
                     Contact Us
                 </h1>
                 <p className='mt-4 max-w-2xl text-paragraph leading-paragraph text-onyx'>
-                    Questions about a trip, a date, or what to pack? Call us,
+                    Questions about a trip, a date, or what to pack? Call us or
                     email{' '}
                     <a
                         href={`mailto:${email}`}
@@ -59,56 +57,46 @@ export default async function ContactPage() {
                     >
                         {email}
                     </a>
-                    , or send a message below.
+                    .
                 </p>
             </Section>
 
             <Section background='white' className='pb-20 pt-8 md:pb-24'>
-                {/* Split panel: evergreen info card beside the form. */}
-                <div className='grid overflow-hidden lg:grid-cols-[1fr_1.2fr]'>
-                    <div className='bg-canvas bg-evergreen p-8 md:p-10'>
-                        <h2 className='font-alt-gothic text-[28px] font-black uppercase leading-[0.95] text-holiday-white'>
-                            Find Us on
-                            <br />
-                            Dry Land
-                        </h2>
-                        <div className='mt-8 space-y-8'>
-                            {locations.map((location) => (
-                                <div key={location.name}>
-                                    <h3 className='font-alt-gothic text-[17px] font-semibold uppercase tracking-[0.03em] text-opal'>
-                                        {location.name}
-                                    </h3>
-                                    <address className='mt-1.5 not-italic text-body leading-body text-holiday-white/90'>
-                                        {location.lines.map((line) => (
-                                            <div key={line}>{line}</div>
-                                        ))}
-                                    </address>
-                                    <div className='mt-1 flex gap-4'>
-                                        {location.phones.map((phone) => (
-                                            <a
-                                                key={phone.href}
-                                                href={phone.href}
-                                                className='inline-block py-1 text-body font-bold text-holiday-white underline decoration-opal underline-offset-4 transition-opacity hover:opacity-80'
-                                            >
-                                                {phone.label}
-                                            </a>
-                                        ))}
-                                    </div>
-                                    <p className='mt-1 text-[13px] leading-snug text-holiday-white/70'>
-                                        {location.note}
-                                    </p>
+                {/* No message form: bikeraft.com has none, and Holiday
+                    answers by phone and email (Dec 2026). */}
+                <div className='bg-canvas bg-evergreen p-8 md:p-10'>
+                    <h2 className='font-alt-gothic text-[28px] font-black uppercase leading-[0.95] text-holiday-white'>
+                        Find Us on
+                        <br />
+                        Dry Land
+                    </h2>
+                    <div className='mt-8 grid gap-8 md:grid-cols-3'>
+                        {locations.map((location) => (
+                            <div key={location.name}>
+                                <h3 className='font-alt-gothic text-[17px] font-semibold uppercase tracking-[0.03em] text-opal'>
+                                    {location.name}
+                                </h3>
+                                <address className='mt-1.5 not-italic text-body leading-body text-holiday-white/90'>
+                                    {location.lines.map((line) => (
+                                        <div key={line}>{line}</div>
+                                    ))}
+                                </address>
+                                <div className='mt-1 flex gap-4'>
+                                    {location.phones.map((phone) => (
+                                        <a
+                                            key={phone.href}
+                                            href={phone.href}
+                                            className='inline-block py-1 text-body font-bold text-holiday-white underline decoration-opal underline-offset-4 transition-opacity hover:opacity-80'
+                                        >
+                                            {phone.label}
+                                        </a>
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className='border border-holiday-grey/30 p-8 md:p-10'>
-                        <h2 className='font-alt-gothic text-[28px] font-black uppercase leading-[0.95] text-holiday-red'>
-                            Send Us a Message
-                        </h2>
-                        <div className='mt-6'>
-                            <ContactForm />
-                        </div>
+                                <p className='mt-1 text-[13px] leading-snug text-holiday-white/70'>
+                                    {location.note}
+                                </p>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </Section>

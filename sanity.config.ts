@@ -83,26 +83,6 @@ function structure(S: StructureBuilder) {
                         .documentId('tripFinderSpec')
                         .title('Trip Finder'),
                 ),
-
-            S.divider(),
-
-            // Written by the contact and newsletter API routes. Read-only at
-            // the schema level; grouped here so they read as an inbox rather
-            // than as content anyone is expected to author.
-            S.listItem()
-                .title('Form Submissions')
-                .id('submissions')
-                .child(
-                    S.list()
-                        .title('Form Submissions')
-                        .items([
-                            listFor('contactSubmission', 'Contact Messages'),
-                            listFor(
-                                'newsletterSubscriber',
-                                'Newsletter Signups',
-                            ),
-                        ]),
-                ),
         ]);
 }
 

@@ -17,8 +17,7 @@
  *    must be on the kit's allowed-domains list
  *
  * Nav and footer links come from the same lists as the site's Header and
- * Footer. The footer leaves out the newsletter signup (it needs a form and
- * JavaScript). Arctic only picks up changes when someone re-runs Import
+ * Footer. The footer leaves out the e-news signup block. Arctic only picks up changes when someone re-runs Import
  * Design in the Arctic admin.
  *
  * Not for humans: noindexed via header and meta.
