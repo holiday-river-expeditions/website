@@ -9,6 +9,16 @@ export interface TripFact {
 
 const RAPID_CLASS_NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 
+/** "Class III" for 3. Null when the trip has no whitewater class set. */
+export function rapidClassLabel(
+    maxRapidClass: number | null | undefined,
+): string | null {
+    const numeral = maxRapidClass
+        ? RAPID_CLASS_NUMERALS[maxRapidClass - 1]
+        : undefined;
+    return numeral ? `Class ${numeral}` : null;
+}
+
 /** The trip fields the facts strip reads, as tripBySlugQuery projects them. */
 interface TripFactsSource {
     startingPrice?: string | null;
@@ -32,10 +42,7 @@ interface TripFactsSource {
  * slot rather than leaving a gap.
  */
 export function tripFacts(trip: TripFactsSource): TripFact[] {
-    const rapidClass =
-        trip.maxRapidClass && RAPID_CLASS_NUMERALS[trip.maxRapidClass - 1]
-            ? `Class ${RAPID_CLASS_NUMERALS[trip.maxRapidClass - 1]}`
-            : null;
+    const rapidClass = rapidClassLabel(trip.maxRapidClass);
 
     const facts: TripFact[] = [];
     if (trip.startingPrice)
