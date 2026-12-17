@@ -1,8 +1,6 @@
 import { contentBlock } from './blocks/content-block';
 import { divider } from './blocks/divider';
 import { heroBlock } from './blocks/hero-block';
-import { contactSubmission } from './contact-submission';
-import { newsletterSubscriber } from './newsletter-subscriber';
 import { faq } from './faq';
 import { homepage } from './homepage';
 import { page } from './page';
@@ -32,10 +30,6 @@ export const schemaTypes = [
     faq,
     page,
     post,
-
-    // Form captures (created by API routes, triaged in the Studio)
-    contactSubmission,
-    newsletterSubscriber,
 
     // Singletons
     homepage,

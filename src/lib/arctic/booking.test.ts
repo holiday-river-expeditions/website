@@ -128,6 +128,15 @@ test('getGuestSiteBase prefers the env override', async () => {
     );
 });
 
+test('eNewsSignupUrl points at the guest site inquiry form', async () => {
+    process.env.ARCTIC_GUEST_SITE_URL = 'https://guest.example.com/';
+    vi.resetModules();
+    const { eNewsSignupUrl } = await import('./booking');
+    expect(eNewsSignupUrl()).toBe(
+        'https://guest.example.com/inquire/e-news-sign-up',
+    );
+});
+
 test("getTripPricingLevels rethrows Next's internal errors instead of logging them", async () => {
     process.env.ARCTIC_API_BASE_URL = 'https://holidayriver.arcticres.com';
     process.env.ARCTIC_CLIENT_ID = 'client-id';
