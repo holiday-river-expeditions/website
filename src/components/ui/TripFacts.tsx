@@ -19,17 +19,25 @@ interface TripFactsSource {
     minAge?: number | null;
     meetingPlace?: string | null;
     deposit?: string | null;
+    tripType?: { slug?: { current?: string | null } | null } | null;
     river?: {
+        name?: string | null;
         riverLabel?: string | null;
         slug?: { current?: string | null } | null;
     } | null;
 }
 
+/** The trip type whose trips run through country, not down a river. */
+const BIKING_TRIP_TYPE = 'biking';
+
 /**
  * The facts under a trip's banner, in display order. Rapid class replaces
  * the old difficulty scale (Justin's build-out doc). Trips with no
  * whitewater have no class, so they show who the trip is for in the same
- * slot rather than leaving a gap.
+ * slot rather than leaving a gap. The last fact links to the trip's
+ * section. A bike trip calls it Area and gives the section's own name,
+ * since White Rim is not a river and a ride through the San Rafael Swell
+ * is not a trip on the San Rafael River.
  */
 export function tripFacts(trip: TripFactsSource): TripFact[] {
     const rapidClass =
@@ -53,11 +61,15 @@ export function tripFacts(trip: TripFactsSource): TripFact[] {
     if (trip.meetingPlace)
         facts.push({ label: 'Meet at', value: trip.meetingPlace });
     if (trip.deposit) facts.push({ label: 'Deposit', value: trip.deposit });
-    if (trip.river?.riverLabel)
+    const isBiking = trip.tripType?.slug?.current === BIKING_TRIP_TYPE;
+    const section = isBiking
+        ? (trip.river?.name ?? trip.river?.riverLabel)
+        : trip.river?.riverLabel;
+    if (section)
         facts.push({
-            label: 'River',
-            value: trip.river.riverLabel,
-            href: trip.river.slug?.current
+            label: isBiking ? 'Area' : 'River',
+            value: section,
+            href: trip.river?.slug?.current
                 ? `/rivers/${trip.river.slug.current}`
                 : undefined,
         });
