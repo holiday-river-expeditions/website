@@ -11,6 +11,10 @@ import {
 import { RiverFlow } from '@/components/ui/RiverFlow';
 import { Section } from '@/components/ui/Section';
 import { TripCard, tripCardProps } from '@/components/ui/TripCard';
+import {
+    TripComparison,
+    comparableTrips,
+} from '@/components/ui/TripComparison';
 import { getRiverBySlug, imageUrl } from '@/lib/sanity';
 import { openGraphFor } from '@/lib/seo';
 
@@ -54,6 +58,7 @@ export default async function RiverPage({ params }: RiverPageProps) {
         PAGE_BANNER_PHONE_HEIGHT,
     );
     const trips = river.trips ?? [];
+    const compared = comparableTrips(trips);
 
     return (
         <>
@@ -100,6 +105,13 @@ export default async function RiverPage({ params }: RiverPageProps) {
                     <h2 className='font-alt-gothic text-section font-black uppercase text-holiday-red'>
                         Trips on the {river.riverLabel ?? river.name}
                     </h2>
+                    {/* Lengths of one trip on this stretch, side by side
+                        (the Upper, Lower and Full San Juan). */}
+                    {compared.length > 0 && (
+                        <div className='mt-8'>
+                            <TripComparison trips={compared} />
+                        </div>
+                    )}
                     <div
                         data-reveal-stagger
                         className='mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3'
