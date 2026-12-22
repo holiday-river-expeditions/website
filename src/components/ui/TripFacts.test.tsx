@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { specialtyDateFacts, type TripFact } from './TripFacts';
+import { specialtyDateFacts, tripFacts, type TripFact } from './TripFacts';
 
 const westwater: TripFact[] = [
     { label: 'Starts at', value: '$599' },
@@ -117,5 +117,65 @@ describe('specialtyDateFacts', () => {
             { label: 'Whitewater', value: 'Class III' },
             { label: 'Min Age', value: '18' },
         ]);
+    });
+});
+
+describe('tripFacts', () => {
+    const slug = (current: string) => ({ current });
+
+    test('a river trip ends with River and the river’s name', () => {
+        const facts = tripFacts({
+            tripType: { slug: slug('rafting') },
+            river: {
+                name: 'Westwater',
+                riverLabel: 'Colorado River',
+                slug: slug('westwater'),
+            },
+        });
+        expect(facts).toEqual([
+            {
+                label: 'River',
+                value: 'Colorado River',
+                href: '/rivers/westwater',
+            },
+        ]);
+    });
+
+    test('a bike trip ends with Area and the section’s name', () => {
+        const facts = tripFacts({
+            tripType: { slug: slug('biking') },
+            river: {
+                name: 'White Rim',
+                riverLabel: 'White Rim',
+                slug: slug('white-rim'),
+            },
+        });
+        expect(facts).toEqual([
+            { label: 'Area', value: 'White Rim', href: '/rivers/white-rim' },
+        ]);
+    });
+
+    test('a bike trip never shows a river name, even when its section has one', () => {
+        const [fact] = tripFacts({
+            tripType: { slug: slug('biking') },
+            river: {
+                name: 'San Rafael',
+                riverLabel: 'San Rafael River',
+                slug: slug('san-rafael'),
+            },
+        });
+        expect(fact).toMatchObject({ label: 'Area', value: 'San Rafael' });
+    });
+
+    test('a combo trip keeps River, since part of it is on the water', () => {
+        const [fact] = tripFacts({
+            tripType: { slug: slug('combo') },
+            river: { name: 'Cataract', riverLabel: 'Colorado River' },
+        });
+        expect(fact).toEqual({
+            label: 'River',
+            value: 'Colorado River',
+            href: undefined,
+        });
     });
 });
