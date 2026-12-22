@@ -65,6 +65,13 @@ export function parseUsgsFlow(payload: unknown): RiverFlowReading | null {
     return { cfs: Math.round(cfs), asOf };
 }
 
+/**
+ * How long a page waits for USGS before it renders without the flow. The
+ * service answered in 4 to 15 seconds on 2026-12-17 and nothing capped the
+ * wait. Flow is a bonus, so a slow answer is treated as no answer.
+ */
+const USGS_TIMEOUT_MS = 8_000;
+
 export async function getRiverFlow(
     siteIds: string | null | undefined,
 ): Promise<RiverFlowReading | null> {
@@ -74,7 +81,10 @@ export async function getRiverFlow(
         const res = await fetch(
             `https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${sites}&parameterCd=00060&siteStatus=all`,
             // Flow changes slowly; refresh at most every 30 minutes.
-            { next: { revalidate: 1800 } },
+            {
+                next: { revalidate: 1800 },
+                signal: AbortSignal.timeout(USGS_TIMEOUT_MS),
+            },
         );
         if (!res.ok) return null;
         return parseUsgsFlow(await res.json());
@@ -154,7 +164,10 @@ export async function getRiverFlowSeries(
     try {
         const res = await fetch(
             `https://waterservices.usgs.gov/nwis/dv/?format=json&sites=${sites}&parameterCd=00060&period=P7D`,
-            { next: { revalidate: 1800 } },
+            {
+                next: { revalidate: 1800 },
+                signal: AbortSignal.timeout(USGS_TIMEOUT_MS),
+            },
         );
         if (!res.ok) return [];
         return parseUsgsDailySeries(await res.json());
