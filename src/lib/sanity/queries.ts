@@ -170,7 +170,12 @@ export const riverBySlugQuery = defineQuery(`
     usgsSiteId,
     flowLinkUrl,
     "trips": *[_type == "trip" && river._ref == ^._id] | order(name asc) {
-      ${TRIP_CARD}
+      ${TRIP_CARD},
+      duration,
+      maxRapidClass,
+      minAge,
+      meetingPlace,
+      season
     }
   }
 `);
