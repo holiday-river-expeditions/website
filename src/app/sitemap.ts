@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { BLOG_CATEGORIES, blogCategoryPath } from '@/lib/blog-categories';
 import { RESERVED_SLUGS } from '@/lib/reserved-slugs';
 import { todayISO } from '@/lib/arctic';
 import { getSitemapDocuments } from '@/lib/sanity';
@@ -25,6 +26,7 @@ const STATIC_ROUTES = [
     '/book',
     '/trip-finder',
     '/blog',
+    ...BLOG_CATEGORIES.map((category) => blogCategoryPath(category.slug)),
     '/faq',
     '/contact',
 ] as const;
